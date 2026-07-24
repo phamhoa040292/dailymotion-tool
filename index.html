@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dailymotion Trending Pro Max V2</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .thumbnail { width: 120px; border-radius: 4px; object-fit: cover; }
+        .title-col { max-width: 250px; }
+        .text-truncate-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-5 px-4 mb-5">
+        <h2 class="mb-4 text-primary">🚀 Dailymotion Trending Pro Max <span class="badge bg-danger fs-6 align-middle">v2.0</span></h2>
+        <p>Bổ sung bộ lọc thời gian siêu tốc & Mở rộng hơn 20 quốc gia.</p>
+
+        <!-- KHỐI BỘ LỌC -->
+        <div class="card mb-4 shadow-sm border-primary">
+            <div class="card-body row g-3">
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">Tìm kiếm bằng từ khoá</label>
+                    <input type="text" id="keywordFilter" class="form-control border-primary" placeholder="Nhập tên phim, sự kiện, nhân vật... (Để trống để quét toàn bộ)">
+                </div>
+
+                <!-- NÂNG CẤP: Bộ lọc thời gian chi tiết hơn -->
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Thời gian</label>
+                    <select id="timeFilter" class="form-select">
+                        <option value="1">1 Giờ qua (Siêu hot)</option>
+                        <option value="6">6 Giờ qua</option>
+                        <option value="12">12 Giờ qua</option>
+                        <option value="24">24 Giờ qua</option>
+                        <option value="72">3 Ngày qua</option>
+                        <option value="168" selected>7 Ngày qua</option>
+                        <option value="336">14 Ngày qua</option>
+                        <option value="720">30 Ngày qua (1 Tháng)</option>
+                        <option value="4320">6 Tháng qua</option>
+                        <option value="8760">1 Năm qua</option>
+                        <option value="all">Mọi lúc (All time)</option>
+                    </select>
+                </div>
+                
+                <!-- NÂNG CẤP: Danh sách quốc gia cực dài -->
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Quốc gia (Lãnh thổ)</label>
+                    <select id="countryFilter" class="form-select">
+                        <option value="">🌍 Mặc định (Theo IP mạng của bạn)</option>
+                        <optgroup label="Châu Á">
+                            <option value="vn">🇻🇳 Việt Nam</option>
+                            <option value="kr">🇰🇷 Hàn Quốc (Korea)</option>
+                            <option value="jp">🇯🇵 Nhật Bản (Japan)</option>
+                            <option value="cn">🇨🇳 Trung Quốc (China)</option>
+                            <option value="tw">🇹🇼 Đài Loan (Taiwan)</option>
+                            <option value="th">🇹🇭 Thái Lan (Thailand)</option>
+                            <option value="in">🇮🇳 Ấn Độ (India)</option>
+                            <option value="id">🇮🇩 Indonesia</option>
+                        </optgroup>
+                        <optgroup label="Châu Mỹ">
+                            <option value="us">🇺🇸 Mỹ (USA)</option>
+                            <option value="ca">🇨🇦 Canada</option>
+                            <option value="br">🇧🇷 Brazil</option>
+                            <option value="mx">🇲🇽 Mexico</option>
+                        </optgroup>
+                        <optgroup label="Châu Âu & Khác">
+                            <option value="gb">🇬🇧 Anh (UK)</option>
+                            <option value="fr">🇫🇷 Pháp (France)</option>
+                            <option value="de">🇩🇪 Đức (Germany)</option>
+                            <option value="ru">🇷🇺 Nga (Russia)</option>
+                            <option value="au">🇦🇺 Úc (Australia)</option>
+                            <option value="es">🇪🇸 Tây Ban Nha (Spain)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Thể loại</label>
+                    <select id="categoryFilter" class="form-select">
+                        <option value="">Tất cả các thể loại</option>
+                        <option value="shortfilms">Phim ngắn / Animation</option>
+                        <option value="tv">Truyền hình / TV Shows</option>
+                        <option value="news">Tin tức / Thời sự</option>
+                        <option value="sport">Thể thao</option>
+                        <option value="music">Âm nhạc</option>
+                        <option value="videogames">Gaming</option>
+                        <option value="tech">Công nghệ / Khoa học</option>
+                        <option value="lifestyle">Đời sống / Lifestyle</option>
+                        <option value="fun">Hài hước / Giải trí</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Số lượng (Max: 100)</label>
+                    <input type="number" id="limitFilter" class="form-control" value="50" min="10" max="100">
+                </div>
+                
+                <div class="col-12 mt-4">
+                    <button onclick="fetchData()" class="btn btn-primary w-100 fs-5 fw-bold py-2 shadow-sm">
+                        🔍 QUÉT DỮ LIỆU NGAY
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHỐI KẾT QUẢ -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 id="resultCount" class="text-primary fw-bold m-0" style="display: none;"></h5>
+            <button id="downloadBtn" onclick="downloadCSV()" class="btn btn-success fw-bold shadow-sm" style="display: none;">
+                📥 Xuất File Excel (CSV)
+            </button>
+        </div>
+
+        <div class="table-responsive shadow-sm rounded-3">
+            <table class="table table-hover table-bordered bg-white align-middle mb-0" id="resultTable" style="display: none;">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-center" width="5%">STT</th>
+                        <th width="12%">Thumbnail</th>
+                        <th class="title-col">Tiêu đề Video</th>
+                        <th>Kênh (Uploader)</th>
+                        <th class="text-center">Lượt xem</th>
+                        <th class="text-center">Quốc gia</th>
+                        <th>Ngày đăng</th>
+                        <th>Thể loại</th>
+                        <th class="text-center" width="8%">Link</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Dữ liệu sẽ đổ vào đây -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SCRIPT XỬ LÝ -->
+    <script>
+        let currentData = [];
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleDateString('vi-VN') + ' ' + date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+        }
+
+        async function fetchData() {
+            const keywordFilter = document.getElementById('keywordFilter').value.trim();
+            const timeFilter = document.getElementById('timeFilter').value;
+            const countryFilter = document.getElementById('countryFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const limitFilter = document.getElementById('limitFilter').value;
+            const btn = document.querySelector('button');
+            
+            btn.innerHTML = '⏳ Đang quét toàn cầu...';
+            btn.disabled = true;
+
+            // Xây dựng URL cơ bản
+            let apiUrl = `https://api.dailymotion.com/videos?fields=id,title,views_total,url,channel.name,owner.screenname,country,created_time,thumbnail_240_url&sort=visited&limit=${limitFilter}`;
+            
+            // Xử lý bộ lọc Thời gian (nếu không phải là "Mọi lúc")
+            if (timeFilter !== 'all') {
+                const now = new Date();
+                // Đổi timeFilter (hiện là Số GIỜ) sang milliseconds
+                const pastDate = new Date(now.getTime() - (timeFilter * 60 * 60 * 1000));
+                const timestamp = Math.floor(pastDate.getTime() / 1000);
+                apiUrl += `&created_after=${timestamp}`;
+            }
+
+            if (keywordFilter) apiUrl += `&search=${encodeURIComponent(keywordFilter)}`;
+            if (countryFilter) apiUrl += `&country=${countryFilter}`;
+            if (categoryFilter) apiUrl += `&channel=${categoryFilter}`;
+
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                const videos = data.list || [];
+                currentData = videos;
+
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+
+                if(videos.length === 0) {
+                    alert('Không có video nào thỏa mãn điều kiện lọc của bạn!');
+                    document.getElementById('resultTable').style.display = 'none';
+                    document.getElementById('downloadBtn').style.display = 'none';
+                    document.getElementById('resultCount').style.display = 'none';
+                } else {
+                    document.getElementById('resultCount').innerHTML = `🎯 Tìm thấy <span class="text-danger">${videos.length}</span> video trending.`;
+                    document.getElementById('resultCount').style.display = 'block';
+
+                    videos.forEach((vid, index) => {
+                        const tr = document.createElement('tr');
+                        const channelName = vid['channel.name'] || 'N/A';
+                        const owner = vid['owner.screenname'] || 'N/A';
+                        // Nếu video không có cờ quốc gia, để trống hoặc 'Global'
+                        const country = vid.country ? vid.country.toUpperCase() : 'N/A'; 
+                        const dateStr = formatTime(vid.created_time);
+                        const thumb = vid.thumbnail_240_url || 'https://via.placeholder.com/120x90?text=No+Image';
+
+                        tr.innerHTML = `
+                            <td class="text-center fw-bold text-muted">${index + 1}</td>
+                            <td><img src="${thumb}" class="thumbnail shadow-sm" alt="thumbnail"></td>
+                            <td class="title-col">
+                                <span class="text-truncate-2 fw-medium text-dark" title="${vid.title}">${vid.title}</span>
+                            </td>
+                            <td><span class="badge bg-secondary rounded-pill px-2 py-1">${owner}</span></td>
+                            <td class="text-danger fw-bold fs-6 text-center">${vid.views_total.toLocaleString('vi-VN')}</td>
+                            <td class="text-center fw-bold text-primary">${country}</td>
+                            <td class="small text-muted">${dateStr}</td>
+                            <td class="small fw-medium">${channelName}</td>
+                            <td class="text-center">
+                                <a href="${vid.url}" target="_blank" class="btn btn-sm btn-outline-danger fw-bold">Xem</a>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    
+                    document.getElementById('resultTable').style.display = 'table';
+                    document.getElementById('downloadBtn').style.display = 'inline-block';
+                }
+            } catch (error) {
+                console.error("Lỗi API:", error);
+                alert('Không thể kết nối với Dailymotion. Vui lòng kiểm tra lại mạng!');
+            } finally {
+                btn.innerHTML = '🔍 QUÉT DỮ LIỆU NGAY';
+                btn.disabled = false;
+            }
+        }
+
+        function downloadCSV() {
+            if(currentData.length === 0) return;
+            
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            csvContent += "STT,Tiêu đề,Tên Kênh,Lượt xem,Lãnh thổ,Ngày đăng,Thể loại,Link Video\n";
+
+            currentData.forEach((vid, index) => {
+                let title = vid.title ? vid.title.replace(/"/g, '""') : 'N/A';
+                let owner = vid['owner.screenname'] ? vid['owner.screenname'].replace(/"/g, '""') : 'N/A';
+                let channel = vid['channel.name'] || 'N/A';
+                let country = vid.country ? vid.country.toUpperCase() : 'N/A';
+                let dateStr = formatTime(vid.created_time);
+                
+                csvContent += `${index + 1},"${title}","${owner}",${vid.views_total},"${country}","${dateStr}","${channel}","${vid.url}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Dailymotion_ProMax_${new Date().getTime()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
